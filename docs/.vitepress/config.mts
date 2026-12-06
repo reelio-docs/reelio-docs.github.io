@@ -9,7 +9,7 @@ export default defineConfig({
     siteTitle: 'Reelio',
     nav: [
       { text: '开始使用', link: '/deploy' },
-      { text: '日常管理', link: '/maintenance' },
+      { text: '功能手册', link: '/features' },
     ],
     sidebar: [
       {
@@ -22,8 +22,9 @@ export default defineConfig({
         ],
       },
       {
-        text: '管理与集成',
+        text: '功能与维护',
         items: [
+          { text: '功能使用手册', link: '/features' },
           { text: 'STRM、115 和其他存储', link: '/storage' },
           { text: 'Google Drive 部署与原生监听', link: '/google-drive' },
           { text: '账号、注册与订阅', link: '/accounts' },

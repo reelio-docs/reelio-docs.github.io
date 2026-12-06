@@ -25,8 +25,8 @@ features:
     link: /playback
     linkText: 配置连接
   - icon: ⚙️
-    title: 日常管理
-    details: 管理会员、消息通知和网盘，遇到故障时查看排查步骤。
-    link: /maintenance
-    linkText: 查看维护指南
+    title: 功能使用手册
+    details: 按管理台菜单查找功能入口和操作步骤，涵盖内容、账号、报表、通知与运维。
+    link: /features
+    linkText: 查看功能手册
 ---

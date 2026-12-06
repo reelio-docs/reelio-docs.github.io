@@ -14,7 +14,7 @@ docker compose up -d --no-deps --no-build serve worker
 docker compose ps
 ```
 
-如果启用了 [Google Drive 挂载](./google-drive.md)，以上命令中的 `docker compose` 均改为 `docker compose -f compose.yaml -f compose.gdrive.yaml`，升级后会继续保留 GD 挂载。
+普通版和 [GD 原生监听版](./deploy.md#gd原生监听版)都在各自的项目目录里运行这些命令。
 
 1. 刷新网页并查看「运行状态」中的实际版本，再播放一条媒体、运行一次普通扫描。若需要回退，先确认旧应用能使用当前数据库结构。升级涉及数据库迁移时，使用回退目标版本的备份恢复。保留原有数据卷，升级时不要勾选删除卷。
 

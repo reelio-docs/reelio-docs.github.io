@@ -1,59 +1,68 @@
 # 部署与首次登录
 
-复制下方的完整配置，填写端口、密码和媒体目录。
+在飞牛上选一版，复制这一版的完整 `compose.yaml` 和 `.env`。两个文件放在同一个项目目录。
 
-**Compose 和 `.env` 都不用填写面板 URL 或播放 URL。** 两个端口映射的右边分别是容器内的 `8096` 和 `18096`。左边的宿主机端口可以改，访问时用实际映射的端口。需要发布一条线路时，在 Reelio 网页的 **系统设置 → 播放线路** 填地址。 [播放线路设置](./playback.md)
-
-## 安装文件 {#安装文件}
-
-在 NAS 上新建一个目录，例如 `/volume1/docker/reelio`。复制下面两段完整配置，在该目录分别保存为 `compose.yaml` 和 `.env`。在 NAS 的 Docker 项目界面导入时，也选择这个目录作为项目目录。
-
-本地视频和 STRM 使用下面这两份配置。Google Drive 挂载和原生监听使用同一个 Reelio 镜像，可在同一个项目里加 GD 挂载，同时保留原来的媒体库。 [Google Drive 部署与原生监听](./google-drive.md)
-
-### compose.yaml
-
-<<< ./snippets/compose.yaml
-
-### .env
-
-<<< ./snippets/env.example{bash}
-
-### 准备目录和端口 {#准备目录和端口}
-
-* 一台支持 Docker Compose 的 NAS 或 Linux 服务器。官方发布镜像目前提供 `linux/amd64`，也就是常见的 Intel 或 AMD x86-64 设备。
-* 一个媒体目录。下文用 `/volume1/media` 举例，请改成你在 NAS 上实际看到的路径。
-* 两个可用的宿主机端口。示例用 `8096` 打开管理网页，用 `18096` 连接播放器。数据库和 Redis 由 Compose 启动，通过项目内部网络连接。
-* 两份不同的密码，分别用于数据库和首次登录。使用官方镜像时，若要启用新建媒体库和扫描，还需准备 Reelio 激活码。
-
-打开 `.env`，按实际部署填写下列项目。
-
-| 项目 | 填写方法 |
+| 我的媒体在哪里 | 选哪一版 |
 | --- | --- |
-| `POSTGRES_PASSWORD` | 设置一个随机密码。这个字段会放进数据库连接地址，推荐用 `openssl rand -hex 24` 生成，避免需额外转义的字符。 |
-| `REELIO_ADMIN_PASSWORD` | 设置另一个强密码，首次用 `admin` 登录时使用。 |
-| `MEDIA_DIR` | 填宿主机上的真实媒体目录，例如 `/volume1/media`。容器里它显示为 `/media`。 |
-| `REELIO_TAG` | 填已发布的版本号，例如 `0.1.34`，便于确认正在使用的版本。 |
-| `REELIO_BIND`、`REELIO_PLAYBACK_BIND` | 从同一局域网的其他设备访问时，两项都填 `0.0.0.0`，并在防火墙限制到所需网络。只供同机反代访问时，可保留样例的回环地址。 |
-| `REELIO_PANEL_PORT`、`REELIO_PLAYBACK_PORT` | 默认分别为 `8096`、`18096`。宿主机端口冲突时可以改，保存后重建应用容器。 |
+| 本地视频、NAS 文件夹或 STRM | [普通版](#普通版) |
+| 飞牛已挂载 Google Drive，想直接扫 GD 或开启自动入库 | [GD 原生监听版](#gd原生监听版)，也可以同时保留本地库和 STRM 库 |
 
-示例只挂载本地媒体目录，适用于本地视频和保存在该目录里的 STRM 文件。需要让容器读取额外挂载的网盘目录时，按[存储指南](./storage.md#给容器增加网盘挂载)配置。
+目前正式镜像适用于 `linux/amd64`，也就是常见的 Intel / AMD x86-64 设备。新建媒体库和扫描需要在首次登录后激活 Reelio。
 
-### 启动 Docker 项目 {#启动-Docker-项目}
+## 1. 选择配置 {#安装文件}
 
-终端执行以下命令。飞牛、群晖等 NAS 也可在 Docker 项目页面导入 `compose.yaml`，让项目读取同目录的 `.env` 后启动。项目应包含 `serve`、`worker`、`postgres` 和 `redis`。
+两个版本都需要在 `.env` 填写独立的数据库密码和管理员密码。
+
+| 两版通用的字段 | 怎么填 |
+| --- | --- |
+| `POSTGRES_PASSWORD` | 新装时填一串随机十六进制字符，可用 `openssl rand -hex 24` 生成。已有项目继续用原来的数据库密码。 |
+| `REELIO_ADMIN_PASSWORD` | 新装时填另一个强密码，用于首次以 `admin` 登录。密码含 `$` 或 `#` 时，可用单引号包住值。 |
+| `REELIO_PANEL_PORT`、`REELIO_PLAYBACK_PORT` | 默认 `8096` 打开网页，`18096` 连接播放器。端口占用时改这里，访问时用修改后的端口。 |
+| `REELIO_BIND`、`REELIO_PLAYBACK_BIND` | 局域网直连保留样例的 `0.0.0.0`。只允许同机反代访问时，两项可改成 `127.0.0.1`。 |
+| `REELIO_TAG`、`TZ` | 可保留样例中的正式版本号和时区。 |
+
+**面板和播放 URL 都在网页配置。** 局域网直连可直接用飞牛 IP 和对应端口。使用域名或希望对成员发布线路时，到 **系统设置 → 播放线路** 填写。 [播放线路与反代](./playback.md)
+
+### 普通版 {#普通版}
+
+把 `MEDIA_DIR` 改成飞牛上存放视频或 STRM 的实际目录，例如 `/vol1/1000/媒体`。在 Reelio 网页建库时，这个目录显示为 `/media`。
+
+::: code-group
+
+<<< ./snippets/env.example{bash} [.env]
+
+<<< ./snippets/compose.yaml [compose.yaml]
+
+:::
+
+### GD 原生监听版 {#gd原生监听版}
+
+先在飞牛上用 rclone 等工具挂载 Google Drive，确认飞牛能从挂载路径打开视频。把 `GDRIVE_DIR` 填成这个实际路径，例如 `/mnt/gdrive`。只用 GD 时，`MEDIA_DIR` 保留 `./media` 即可，同时用本地视频或 STRM 时改成实际目录。
+
+这份完整 Compose 会同时把 GD 挂给播放服务和扫描服务。两者在容器里都通过 `/gdrive` 读取。
+
+::: code-group
+
+<<< ./snippets/env.gdrive.example{bash} [.env]
+
+<<< ./snippets/compose.gdrive.yaml [compose.yaml]
+
+:::
+
+## 2. 在飞牛启动 {#启动-Docker-项目}
+
+1. 在飞牛准备一个项目目录，把选中版本的 `.env` 保存到该目录。文件名就是 `.env`，避免编辑器加上 `.txt`。
+2. 打开飞牛的 **Docker → Compose → 新建项目**，选择同一个项目目录，粘贴选中版本的完整 Compose。如果已经把它保存为 `compose.yaml`，可以直接导入该文件。已有 Reelio 切换到 GD 版时，在原项目更新配置，保留原项目名和数据卷，把 `GDRIVE_DIR` 加到原来的 `.env`。若原来已配置 `REELIO_ALLOWED_ROOTS`，在末尾追加 `,/gdrive`。 [飞牛 Compose 界面示例](https://doc.istoreos.com/zh/guide/ddnsto/quickstart/install-guide/fn.html)
+3. 启动项目，等 `postgres`、`redis`、`serve` 和 `worker` 启动。若界面提示找不到变量，可在项目目录通过 SSH 执行以下命令，显式指定 `.env`。 [Docker Compose 的环境变量用法](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
 
 ```bash
-docker compose config --quiet
-docker compose pull
-docker compose up -d --no-build
-docker compose ps
+docker compose --env-file .env config --quiet
+docker compose --env-file .env up -d
+docker compose --env-file .env ps
 ```
 
-`worker` 负责扫库和获取影片资料。如果只启用了 `serve`，需要给该服务设置 `REELIO_WORKER_ENABLED=true` 并重建容器，扫描任务才会开始。建议首次使用时直接保留示例的独立 `worker` 服务。 [Docker Compose 命令](https://docs.docker.com/reference/cli/docker/compose/up/)
+## 3. 登录并建库 {#登录和激活}
 
-### 登录和激活 {#登录和激活}
-
-1. 浏览器访问 `http://NAS的IP:8096`。端口改过就用实际端口，浏览器里的 `localhost` 只代表当前设备。
-2. 用 `admin` 和刚设置的密码登录。已有数据库的管理员密码沿用现有值，修改 `.env` 中的首次密码不会重置它。
-3. 如果页面提示未激活，进入 **系统设置 → 常规设置**，粘贴激活码。激活后回到「媒体库与扫描」确认可以新建库。
-4. 到后台「运行状态」查看版本和服务状态。命令行也可访问面板地址加 `/readyz`，就绪时会返回 `{"status":"ready"}`。
+1. 浏览器打开 `http://飞牛IP:8096`，使用 `admin` 和刚设的密码登录。端口改过就用实际端口。已有数据库继续用原管理员密码。
+2. 如果页面提示未激活，到 **系统设置 → 常规设置** 填写激活码。
+3. 普通版用 `/media` 建库并首次扫描。GD 版用 `/gdrive` 建库，首次扫描后在对应的存储后端开启 **Google Drive 实时变更**，把授权填在网页里。 [创建本地媒体库](./library.md) · [开启 GD 原生监听](./google-drive.md#开启原生监听)

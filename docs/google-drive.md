@@ -9,30 +9,21 @@ Reelio `0.1.34` 的正式镜像已经支持 GD 原生监听。本地或 STRM 安
 
 原生监听由 Reelio 主动查询 Google Drive API，默认约每分钟查一次。发现文件变更后会安排扫描，实际扫描和播放仍从挂载目录读取文件。只需 worker 能连到 Google，无需额外开端口或配置 Webhook。 [Google Drive 变更机制](https://developers.google.com/workspace/drive/api/guides/manage-changes)
 
-## compose.gdrive.yaml {#gd-compose}
+## 添加 GD 媒体库 {#gd-compose}
 
-复制下面的完整配置，保存为 `compose.gdrive.yaml`，与 [基础部署的 `compose.yaml` 和 `.env`](./deploy.md#安装文件) 放在同一目录。
-
-<<< ./snippets/compose.gdrive.yaml
-
-## 把 GD 挂载给 Reelio
-
-1. 先在 NAS 上挂载 Google Drive，例如用 rclone 把远端 `gd:` 挂到 `/mnt/gdrive`。在 NAS 上确认能看到并打开一条实际视频。使用 rclone FUSE 时，让容器的 UID `10001` 有权限读取挂载，例如在宿主机允许的情况下启用 `--allow-other`。 [rclone 挂载说明](https://rclone.org/commands/rclone_mount/)
-2. 如果 NAS 上的实际挂载点不同，在 `.env` 加上 `GDRIVE_DIR=/你的实际挂载路径`。容器内统一用 `/gdrive`。上面的配置会为 `serve` 和 `worker` 都加上 GD 的只读挂载。
-3. 在原项目目录执行以下命令。已有项目如果指定过项目名，继续使用同一个。以后更新镜像或重建应用时也保留两个 `-f` 参数，让新容器继续带上 GD 挂载。如果 NAS 的项目界面只能导入一份文件，可以用终端执行下面的命令，或把上面两处 `/gdrive` 挂载和允许根目录合到现有的 Compose 里。
+1. 在飞牛上挂载 Google Drive，再按 [GD 原生监听版部署](./deploy.md#gd原生监听版)启动项目。使用 rclone FUSE 时，让容器的 UID `10001` 有权限读取挂载。例如在宿主机允许的情况下启用 `--allow-other`。 [rclone 挂载说明](https://rclone.org/commands/rclone_mount/)
+2. 如果网页选不到 GD 文件，可以在项目目录检查两个服务是否都能看到挂载内容。
 
 ```bash
-docker compose -f compose.yaml -f compose.gdrive.yaml config --quiet
-docker compose -f compose.yaml -f compose.gdrive.yaml up -d --no-build
-docker compose -f compose.yaml -f compose.gdrive.yaml exec serve ls /gdrive
-docker compose -f compose.yaml -f compose.gdrive.yaml exec worker ls /gdrive
+docker compose exec serve ls /gdrive
+docker compose exec worker ls /gdrive
 ```
 
-4. 网页进入 **内容库 → 媒体库与扫描 → 存储后端**，点击 **添加存储**，类型选 **本地磁盘 / NAS**，基础目录填 `/gdrive`。建库后点 **添加路径**，选这个存储后端，再选例如 `Movies` 或 `TV` 的子目录。运行一次 **扫描**，随后用播放器打开一条视频。
+3. 网页进入 **内容库 → 媒体库与扫描 → 存储后端**，点击 **添加存储**，类型选 **本地磁盘 / NAS**，基础目录填 `/gdrive`。建库后点 **添加路径**，选这个存储后端，再选例如 `Movies` 或 `TV` 的子目录。运行一次 **扫描**，随后用播放器打开一条视频。
 
 如果已有 GD 挂载，两种容器都能读到同一个目录，且该目录已列入 `REELIO_ALLOWED_ROOTS`，可直接编辑现有存储后端。
 
-## 在网页开启原生监听
+## 在网页开启原生监听 {#开启原生监听}
 
 编辑刚建立的存储后端，打开 **Google Drive 实时变更**。按实际挂载范围填以下字段。
 
@@ -52,7 +43,7 @@ docker compose -f compose.yaml -f compose.gdrive.yaml exec worker ls /gdrive
 ## 确认自动入库
 
 1. 先完成一次手动扫描。第一次启用监听时，Reelio 从当前的 GD 变更进度开始追踪，监控启动前已存在的影片由首次扫描入库。
-2. 保存后等 worker 启动监听。可执行 `docker compose -f compose.yaml -f compose.gdrive.yaml logs --tail 100 worker`，查找「Google Drive 变更跟踪已启动」。然后往媒体库对应的 GD 文件夹放一个能正常播放的新测试视频。
+2. 保存后等 worker 启动监听。可执行 `docker compose logs --tail 100 worker`，查找「Google Drive 变更跟踪已启动」。然后往媒体库对应的 GD 文件夹放一个能正常播放的新测试视频。
 3. 等待轮询、挂载刷新和扫描排队。检查 **系统运维 → 任务队列** 及 **内容库 → 条目浏览**，确认新视频自动入库并能播放。
 
 | 现象 | 先查什么 |
