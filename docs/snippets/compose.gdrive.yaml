@@ -2,48 +2,6 @@
 # 与同目录的 .env 一起使用。密码和宿主机路径填在 .env。
 name: reelio
 
-# 网页服务和扫描服务共用镜像、数据库和媒体挂载。
-x-reelio: &reelio
-  # 默认拉取正式镜像 latest，可在 .env 指定固定版本。
-  image: dickl0/reelio:${REELIO_TAG:-latest}
-  restart: unless-stopped
-  depends_on:
-    postgres:
-      condition: service_healthy
-    redis:
-      condition: service_healthy
-  environment: &app-env
-    TZ: ${TZ:-Asia/Shanghai}
-    # 首次安装时用这行设置 admin 密码。
-    REELIO_ADMIN_PASSWORD: ${REELIO_ADMIN_PASSWORD:?Set REELIO_ADMIN_PASSWORD in .env}
-    # PostgreSQL 和 Redis 仅供 Compose 项目内部使用。
-    REELIO_DB_DSN: postgres://reelio:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/reelio?sslmode=disable
-    REELIO_REDIS_URL: redis://redis:6379/0
-    REELIO_DATA_DIR: /data
-    REELIO_CACHE_DIR: /cache
-    REELIO_MEDIA_ROOT: /media
-    # 需要额外读哪个挂载目录，就把容器里的路径加到 .env。
-    REELIO_ALLOWED_ROOTS: ${REELIO_ALLOWED_ROOTS:-/media,/gdrive}
-    # 这两个是容器内端口。改 NAS 上的端口时，在 .env 修改。
-    REELIO_ADDR: ":8096"
-    REELIO_PLAYBACK_ADDR: ":18096"
-    # 使用反代时，可在 .env 填写受信任的反代地址。
-    REELIO_TRUSTED_PROXIES: ${REELIO_TRUSTED_PROXIES:-127.0.0.1/32,::1/128}
-    # 使用 CloudDrive2 入库回调时，再在 .env 设置此令牌。
-    REELIO_SCAN_WEBHOOK_TOKEN: ${REELIO_SCAN_WEBHOOK_TOKEN:-}
-  volumes:
-    - reelio-data:/data
-    - reelio-cache:/cache
-    # 左边是 NAS 目录，右边是网页建库时使用的 /media。
-    - ${MEDIA_DIR:-./media}:/media:rw
-    # GD 只读挂载。实际挂载路径填在 .env 的 GDRIVE_DIR。
-    - type: bind
-      source: ${GDRIVE_DIR:?Set GDRIVE_DIR to the mounted Google Drive path}
-      target: /gdrive
-      read_only: true
-      bind:
-        create_host_path: false
-
 services:
   # PostgreSQL 保存账号、媒体库和播放记录。
   postgres:
@@ -75,11 +33,46 @@ services:
 
   # 对外提供网页和播放。两种地址可在网页「播放线路」里设置。
   serve:
-    <<: *reelio
+    image: dickl0/reelio:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
-      <<: *app-env
+      TZ: ${TZ:-Asia/Shanghai}
+      # 首次安装时用这行设置 admin 密码。
+      REELIO_ADMIN_PASSWORD: ${REELIO_ADMIN_PASSWORD:?Set REELIO_ADMIN_PASSWORD in .env}
+      # PostgreSQL 和 Redis 仅供 Compose 项目内部使用。
+      REELIO_DB_DSN: postgres://reelio:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/reelio?sslmode=disable
+      REELIO_REDIS_URL: redis://redis:6379/0
+      REELIO_DATA_DIR: /data
+      REELIO_CACHE_DIR: /cache
+      REELIO_MEDIA_ROOT: /media
+      # 需要额外读哪个挂载目录，就把容器里的路径加到 .env。
+      REELIO_ALLOWED_ROOTS: ${REELIO_ALLOWED_ROOTS:-/media,/gdrive}
+      # 这两个是容器内端口。改 NAS 上的端口时，在 .env 修改。
+      REELIO_ADDR: ":8096"
+      REELIO_PLAYBACK_ADDR: ":18096"
+      # 使用反代时，可在 .env 填写受信任的反代地址。
+      REELIO_TRUSTED_PROXIES: ${REELIO_TRUSTED_PROXIES:-127.0.0.1/32,::1/128}
+      # 使用 CloudDrive2 入库回调时，再在 .env 设置此令牌。
+      REELIO_SCAN_WEBHOOK_TOKEN: ${REELIO_SCAN_WEBHOOK_TOKEN:-}
       REELIO_WORKER_ENABLED: "false"
       REELIO_NODE_ID: serve-1
+    volumes:
+      - reelio-data:/data
+      - reelio-cache:/cache
+      # 左边是 NAS 目录，右边是网页建库时使用的 /media。
+      - ${MEDIA_DIR:-./media}:/media:rw
+      # GD 只读挂载。实际挂载路径填在 .env 的 GDRIVE_DIR。
+      - type: bind
+        source: ${GDRIVE_DIR:?Set GDRIVE_DIR to the mounted Google Drive path}
+        target: /gdrive
+        read_only: true
+        bind:
+          create_host_path: false
     # 每行依次是 NAS 绑定地址、NAS 端口、容器端口。
     ports:
       - "${REELIO_BIND:-127.0.0.1}:${REELIO_PANEL_PORT:-8096}:8096"
@@ -93,12 +86,42 @@ services:
 
   # 负责扫描、匹配海报和简介，在后台运行。
   worker:
-    <<: *reelio
+    image: dickl0/reelio:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     command: ["worker"]
     environment:
-      <<: *app-env
+      TZ: ${TZ:-Asia/Shanghai}
+      REELIO_ADMIN_PASSWORD: ${REELIO_ADMIN_PASSWORD:?Set REELIO_ADMIN_PASSWORD in .env}
+      REELIO_DB_DSN: postgres://reelio:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/reelio?sslmode=disable
+      REELIO_REDIS_URL: redis://redis:6379/0
+      REELIO_DATA_DIR: /data
+      REELIO_CACHE_DIR: /cache
+      REELIO_MEDIA_ROOT: /media
+      REELIO_ALLOWED_ROOTS: ${REELIO_ALLOWED_ROOTS:-/media,/gdrive}
+      REELIO_ADDR: ":8096"
+      REELIO_PLAYBACK_ADDR: ":18096"
+      REELIO_TRUSTED_PROXIES: ${REELIO_TRUSTED_PROXIES:-127.0.0.1/32,::1/128}
+      REELIO_SCAN_WEBHOOK_TOKEN: ${REELIO_SCAN_WEBHOOK_TOKEN:-}
       REELIO_WORKER_ENABLED: "true"
       REELIO_NODE_ID: worker-1
+    # 扫描服务要能看到与网页服务相同的媒体目录。
+    volumes:
+      - reelio-data:/data
+      - reelio-cache:/cache
+      # 左边是 NAS 目录，右边是网页建库时使用的 /media。
+      - ${MEDIA_DIR:-./media}:/media:rw
+      # GD 只读挂载。实际挂载路径填在 .env 的 GDRIVE_DIR。
+      - type: bind
+        source: ${GDRIVE_DIR:?Set GDRIVE_DIR to the mounted Google Drive path}
+        target: /gdrive
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
       disable: true
 

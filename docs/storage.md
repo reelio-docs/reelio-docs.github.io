@@ -16,7 +16,7 @@
 
 ### 给容器增加网盘挂载 {#给容器增加网盘挂载}
 
-先确认 NAS 上能打开实际目录。假设挂载在 NAS 的 `/mnt/CloudNAS`，可在 `compose.yaml` 的 `x-reelio` 卷列表增加一行。这样面板和扫描任务会看到同一个目录。如果只读取文件，可保留 `ro`。
+先确认 NAS 上能打开实际目录。假设挂载在 NAS 的 `/mnt/CloudNAS`，在 `compose.yaml` 里找到 `serve` 和 `worker`，在两者的 `volumes` 下各加一行。这样面板和扫描服务会看到同一个目录。如果只读取文件，可保留 `ro`。
 
 ```yaml
 - /mnt/CloudNAS:/mnt/CloudNAS:ro
