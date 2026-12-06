@@ -85,6 +85,14 @@
   border: 1px solid var(--vp-c-divider);
 }
 
+.vp-doc img[src*="/images/"] {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+}
+
 @media (max-width: 959px) {
   .VPHome .VPHero .image {
     order: 2;

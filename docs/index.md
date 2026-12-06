@@ -3,15 +3,15 @@ layout: home
 
 hero:
   name: Reelio
-  text: 私人影院使用指南
-  tagline: 从 Docker 部署到第一部电影。用一台 NAS 管理你的媒体库，并在常用播放器里观看。
+  text: 可以接替 Emby Server 的媒体服务
+  tagline: 把 Reelio 装在 NAS 上，管理电影、剧集和成员。播放器里选 Emby，填 Reelio 的地址，就能连接你的新媒体库。
   actions:
     - theme: brand
       text: 开始部署
       link: /deploy
     - theme: alt
-      text: 添加媒体库
-      link: /library
+      text: 从 Emby 切换
+      link: /switch-from-emby
 
 features:
   - icon: 📂

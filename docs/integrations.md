@@ -1,16 +1,26 @@
 # Telegram、Webhook 与 ResourceTool
 
-打开通知预览，接入自动化和 RT。
+把 Reelio 的事件发到 Telegram，把 Webhook 接到自动化工具，或用 ResourceTool 管理媒体库和成员。
 
 ### Telegram 通知 {#Telegram-通知}
 
-打开 **系统 → 通知模板**。填写 Bot Token 和接收目标，选择订阅事件，例如新片入库、洗版或播放。选预设后可以用示例数据预览，也可以复制为自定义并编辑 `{{变量}}`。从编辑器的变量列表选择当前事件支持的字段。
+1. 打开左侧的 **通知模板**，切到 **Telegram 设置**。填写 Bot Token 和接收消息的 Chat ID。
+2. 在 **订阅事件** 勾选新媒体入库、洗版或需要的失败提醒。如果要看播放动态、扫描进度或成员订阅，展开 **更多事件**。折叠时仍能看到里面已选几项。
+3. 切回 **通知模板**，选一种消息和模板。模板写成 `{{title}}` 时，发送时会用实际片名替换它。用编辑器里的变量列表插入当前消息支持的字段。
+4. 右边用例子实时预览。满意后点击 **保存**。如果想确认 Telegram 是否收到，去 **投递与测试** 主动发一条测试消息。
 
-实时预览使用示例数据。需要确认实际投递时，保存后主动发送一条测试消息，再到目标群组或频道核对。Token 后续可以在同一处更换。
+![Telegram 通知模板左边编辑、右边实时预览，示例为新片入库](/images/telegram-template.webp)
+
+![Telegram 设置的订阅事件，常用项在前，其他事件可以展开](/images/telegram-events.webp)
+
+刚开始可以只勾新媒体入库和新版本入库。播放器开始、暂停，或任务进度变化都可能经常发生。按需要开启即可。要暂停 Telegram 自动发送，可清空勾选后保存。
 
 ### Webhook {#Webhook}
 
-先在接收服务复制接受 POST 的完整地址，再到「通知模板」的 Webhook 设置填写并保存。接收端需要请求头时，按它的要求填写。默认 JSON 使用 Emby 风格字段。点「发送测试」后确认接收端看到 `Event=system.webhooktest`，再按所需事件名设置自动化，例如 `library.new`、`library.version_added` 和 `playback.start`。若接收端只支持表单，可用 Form，接收端会收到 `event` 与 `data` 两个字段。
+1. 在接收服务复制接收请求的完整网址。打开 Reelio 的 **通知模板 → Webhook**，粘贴到地址栏。
+2. 通常选择 JSON。接收服务明确要求 Form 时选表单格式。如果接收服务给了认证请求头，就把名字和值填进请求头区域。
+3. 保存后到 **投递与测试** 发送测试。在接收服务里看到 `Event=system.webhooktest`，就说明两边已连通。
+4. 在接收服务按事件名称设置自动化。例如 `library.new` 表示新片入库，`library.version_added` 表示已有影片新增片源，`playback.start` 表示开始播放。JSON 使用 Emby 风格字段，Form 会收到 `event` 和 `data` 两个字段。
 
 ### ResourceTool（RT） {#ResourceToolRT}
 

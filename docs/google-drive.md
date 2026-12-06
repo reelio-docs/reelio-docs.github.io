@@ -27,6 +27,8 @@ docker compose exec worker ls /gdrive
 
 编辑刚建立的存储后端，打开 **Google Drive 实时变更**。按实际挂载范围填以下字段。
 
+![编辑 Google Drive 存储后端，显示实时变更开关、目录和授权字段](/images/google-drive.webp)
+
 | 网页字段 | 怎么填 |
 | --- | --- |
 | 共享盘 ID | 使用个人云端硬盘时留空。使用共享盘时填共享盘 ID。复用 rclone 配置时可留空，Reelio 会尝试读取远端的 `team_drive`。 |

@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   lang: 'zh-CN',
   title: 'Reelio 用户 Wiki',
-  description: '部署 Reelio、创建媒体库、扫库并连接播放器的用户指南。',
+  description: '用 Reelio 接替 Emby Server 的图文指南，涵盖部署、扫库和连接播放器。',
   base: '/',
   themeConfig: {
     siteTitle: 'Reelio',
@@ -15,6 +15,7 @@ export default defineConfig({
       {
         text: '开始使用',
         items: [
+          { text: '从 Emby 切换到 Reelio', link: '/switch-from-emby' },
           { text: '部署与首次登录', link: '/deploy' },
           { text: '添加媒体库', link: '/library' },
           { text: '首次扫描与日常更新', link: '/scan' },
