@@ -1,0 +1,22 @@
+# 与 Wiki 的 compose.yaml 一起使用，把宿主机上已挂载的 Google Drive 接进两个服务。
+services:
+  serve:
+    environment:
+      REELIO_ALLOWED_ROOTS: ${REELIO_ALLOWED_ROOTS:-/media},/gdrive
+    volumes:
+      - type: bind
+        source: ${GDRIVE_DIR:-/mnt/gdrive}
+        target: /gdrive
+        read_only: true
+        bind:
+          create_host_path: false
+  worker:
+    environment:
+      REELIO_ALLOWED_ROOTS: ${REELIO_ALLOWED_ROOTS:-/media},/gdrive
+    volumes:
+      - type: bind
+        source: ${GDRIVE_DIR:-/mnt/gdrive}
+        target: /gdrive
+        read_only: true
+        bind:
+          create_host_path: false

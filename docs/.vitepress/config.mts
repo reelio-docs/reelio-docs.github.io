@@ -25,6 +25,7 @@ export default defineConfig({
         text: '管理与集成',
         items: [
           { text: 'STRM、115 和其他存储', link: '/storage' },
+          { text: 'Google Drive 部署与原生监听', link: '/google-drive' },
           { text: '账号、注册与订阅', link: '/accounts' },
           { text: 'Telegram、Webhook 与 RT', link: '/integrations' },
           { text: '备份、升级与排障', link: '/maintenance' },

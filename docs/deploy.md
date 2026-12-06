@@ -2,11 +2,13 @@
 
 下载 Compose，配置端口、密码和媒体目录。
 
-**Compose 和 `.env` 都不用填写面板 URL 或播放 URL。** 默认端口下，局域网内可直接用 NAS 的 IP 访问。使用自定义域名或改了播放端口时，在 Reelio 网页的 **系统设置 → 播放线路** 填写实际访问地址。 [播放线路设置](./playback.md)
+**Compose 和 `.env` 都不用填写面板 URL 或播放 URL。** 两个端口映射的右边分别是容器内的 `8096` 和 `18096`。左边的宿主机端口可以改，访问时用实际映射的端口。需要发布一条线路时，在 Reelio 网页的 **系统设置 → 播放线路** 填地址。 [播放线路设置](./playback.md)
 
 ## 安装文件 {#安装文件}
 
 <a href="./downloads/compose.yaml" download>下载 Compose</a> · <a href="./downloads/env.example" download>下载环境变量样例</a>
+
+本地视频和 STRM 用上面的安装文件。Google Drive 挂载和原生监听使用同一个 Reelio 镜像，可在同一个项目里加 GD 挂载，同时保留原来的媒体库。 [Google Drive 部署与原生监听](./google-drive.md)
 
 ### 准备目录和端口 {#准备目录和端口}
 
@@ -30,7 +32,7 @@ cp env.example .env
 | `MEDIA_DIR` | 填宿主机上的真实媒体目录，例如 `/volume1/media`。容器里它显示为 `/media`。 |
 | `REELIO_TAG` | 填已发布的版本号，例如 `0.1.34`，便于确认正在使用的版本。 |
 | `REELIO_BIND`、`REELIO_PLAYBACK_BIND` | 从同一局域网的其他设备访问时，两项都填 `0.0.0.0`，并在防火墙限制到所需网络。只供同机反代访问时，可保留样例的回环地址。 |
-| `REELIO_PANEL_PORT`、`REELIO_PLAYBACK_PORT` | 默认分别为 `8096`、`18096`。宿主机端口冲突时可以改，使用自定义播放端口时也在网页的线路里填写实际播放地址。 |
+| `REELIO_PANEL_PORT`、`REELIO_PLAYBACK_PORT` | 默认分别为 `8096`、`18096`。宿主机端口冲突时可以改，保存后重建应用容器。 |
 
 示例只挂载本地媒体目录，适用于本地视频和保存在该目录里的 STRM 文件。需要让容器读取额外挂载的网盘目录时，按[存储指南](./storage.md#给容器增加网盘挂载)配置。
 
