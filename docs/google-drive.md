@@ -9,11 +9,17 @@ Reelio `0.1.34` 的正式镜像已经支持 GD 原生监听。本地或 STRM 安
 
 原生监听由 Reelio 主动查询 Google Drive API，默认约每分钟查一次。发现文件变更后会安排扫描，实际扫描和播放仍从挂载目录读取文件。只需 worker 能连到 Google，无需额外开端口或配置 Webhook。 [Google Drive 变更机制](https://developers.google.com/workspace/drive/api/guides/manage-changes)
 
+## compose.gdrive.yaml {#gd-compose}
+
+复制下面的完整配置，保存为 `compose.gdrive.yaml`，与 [基础部署的 `compose.yaml` 和 `.env`](./deploy.md#安装文件) 放在同一目录。
+
+<<< ./snippets/compose.gdrive.yaml
+
 ## 把 GD 挂载给 Reelio
 
 1. 先在 NAS 上挂载 Google Drive，例如用 rclone 把远端 `gd:` 挂到 `/mnt/gdrive`。在 NAS 上确认能看到并打开一条实际视频。使用 rclone FUSE 时，让容器的 UID `10001` 有权限读取挂载，例如在宿主机允许的情况下启用 `--allow-other`。 [rclone 挂载说明](https://rclone.org/commands/rclone_mount/)
-2. 将 <a href="./downloads/compose.gdrive.yaml" download>GD 挂载配置</a> 放到现有 Wiki 部署文件 `compose.yaml` 和 `.env` 同一目录。如果 NAS 上的实际挂载点不同，在 `.env` 加上 `GDRIVE_DIR=/你的实际挂载路径`。容器内统一用 `/gdrive`。该配置会为 `serve` 和 `worker` 都加上 GD 的只读挂载。
-3. 在原项目目录执行以下命令。已有项目如果指定过项目名，继续使用同一个。以后更新镜像或重建应用时也保留两个 `-f` 参数，让新容器继续带上 GD 挂载。如果 NAS 的项目界面只能导入一份文件，可以先用终端执行下面的命令，或把下载文件中两处 `/gdrive` 挂载和允许根目录合到现有的 Compose 里。
+2. 如果 NAS 上的实际挂载点不同，在 `.env` 加上 `GDRIVE_DIR=/你的实际挂载路径`。容器内统一用 `/gdrive`。上面的配置会为 `serve` 和 `worker` 都加上 GD 的只读挂载。
+3. 在原项目目录执行以下命令。已有项目如果指定过项目名，继续使用同一个。以后更新镜像或重建应用时也保留两个 `-f` 参数，让新容器继续带上 GD 挂载。如果 NAS 的项目界面只能导入一份文件，可以用终端执行下面的命令，或把上面两处 `/gdrive` 挂载和允许根目录合到现有的 Compose 里。
 
 ```bash
 docker compose -f compose.yaml -f compose.gdrive.yaml config --quiet

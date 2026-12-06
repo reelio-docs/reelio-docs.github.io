@@ -1,14 +1,22 @@
 # 部署与首次登录
 
-下载 Compose，配置端口、密码和媒体目录。
+复制下方的完整配置，填写端口、密码和媒体目录。
 
 **Compose 和 `.env` 都不用填写面板 URL 或播放 URL。** 两个端口映射的右边分别是容器内的 `8096` 和 `18096`。左边的宿主机端口可以改，访问时用实际映射的端口。需要发布一条线路时，在 Reelio 网页的 **系统设置 → 播放线路** 填地址。 [播放线路设置](./playback.md)
 
 ## 安装文件 {#安装文件}
 
-<a href="./downloads/compose.yaml" download>下载 Compose</a> · <a href="./downloads/env.example" download>下载环境变量样例</a>
+在 NAS 上新建一个目录，例如 `/volume1/docker/reelio`。复制下面两段完整配置，在该目录分别保存为 `compose.yaml` 和 `.env`。在 NAS 的 Docker 项目界面导入时，也选择这个目录作为项目目录。
 
-本地视频和 STRM 用上面的安装文件。Google Drive 挂载和原生监听使用同一个 Reelio 镜像，可在同一个项目里加 GD 挂载，同时保留原来的媒体库。 [Google Drive 部署与原生监听](./google-drive.md)
+本地视频和 STRM 使用下面这两份配置。Google Drive 挂载和原生监听使用同一个 Reelio 镜像，可在同一个项目里加 GD 挂载，同时保留原来的媒体库。 [Google Drive 部署与原生监听](./google-drive.md)
+
+### compose.yaml
+
+<<< ./snippets/compose.yaml
+
+### .env
+
+<<< ./snippets/env.example{bash}
 
 ### 准备目录和端口 {#准备目录和端口}
 
@@ -17,13 +25,7 @@
 * 两个可用的宿主机端口。示例用 `8096` 打开管理网页，用 `18096` 连接播放器。数据库和 Redis 由 Compose 启动，通过项目内部网络连接。
 * 两份不同的密码，分别用于数据库和首次登录。使用官方镜像时，若要启用新建媒体库和扫描，还需准备 Reelio 激活码。
 
-下载本页的两个文件，保存到 NAS 上同一个新目录，例如 `/volume1/docker/reelio`。保留 `compose.yaml` 的文件名，将 `env.example` 复制成 `.env`。在 NAS 的 Docker 项目界面导入时，也选择这个目录作为项目目录。
-
-```bash
-cp env.example .env
-```
-
-保留样例的其他值，打开 `.env` 填好下列项目。示例适用于**通过局域网访问**的安装。
+打开 `.env`，按实际部署填写下列项目。
 
 | 项目 | 填写方法 |
 | --- | --- |
