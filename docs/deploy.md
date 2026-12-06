@@ -2,6 +2,8 @@
 
 下载 Compose，配置端口、密码和媒体目录。
 
+**Compose 和 `.env` 都不用填写面板 URL 或播放 URL。** 默认端口下，局域网内可直接用 NAS 的 IP 访问。使用自定义域名或改了播放端口时，在 Reelio 网页的 **系统设置 → 播放线路** 填写实际访问地址。 [播放线路设置](./playback.md)
+
 ## 安装文件 {#安装文件}
 
 <a href="./downloads/compose.yaml" download>下载 Compose</a> · <a href="./downloads/env.example" download>下载环境变量样例</a>
